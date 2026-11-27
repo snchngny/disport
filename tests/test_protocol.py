@@ -90,15 +90,17 @@ def test_cancelled_pair_does_not_create_identity_or_spawn_gui(tmp_path, monkeypa
     assert not (tmp_path / ".local/standalone").exists()
 
 
-def test_gui_free_protocol_pair_saves_only_own_viewer_settings(tmp_path, monkeypatch):
-    b = StandaloneBackend(project_root=tmp_path)
+@pytest.mark.parametrize(("platform", "organization"), [
+    ("win32", "Moonlight Game Streaming Project"), ("darwin", "moonlight-stream.com")])
+def test_gui_free_protocol_pair_saves_only_own_viewer_settings(tmp_path, monkeypatch, platform, organization):
+    b = StandaloneBackend(project_root=tmp_path, platform=platform)
     monkeypatch.setattr("subprocess.Popen", lambda *a, **k: pytest.fail("pairing must not launch a GUI"))
     info = '<root status_code="200"><uniqueid>11111111-2222-3333-4444-555555555555</uniqueid><appversion>7.1.0</appversion></root>'
     monkeypatch.setattr(NvHTTP, "open_http", lambda *a, **k: info)
     monkeypatch.setattr("disport.protocol.pairing.pair", lambda http, identity, *a, **k: identity.cert_pem)
     result = b.pair("192.0.2.10:53989", "2468")
     assert result["paired"] and result["gui_used"] is False
-    path = b.store.directory / "moonlight/Moonlight Game Streaming Project/Moonlight.ini"
+    path = b.store.directory / "moonlight" / organization / "Moonlight.ini"
     parser = read_settings(path)
     assert parser["hosts"]["1\\manualport"] == "53989"
     assert parser["hosts"]["1\\manualaddress"] == "192.0.2.10"
