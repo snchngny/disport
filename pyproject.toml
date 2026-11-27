@@ -1,0 +1,46 @@
+[project]
+name = "disport"
+version = "0.4.0"
+description = "SunshineとMoonlight/SDLを専用環境で管理する独立CLI/TUI"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "textual==8.2.8",
+    "filelock>=3.16,<4",
+    "keyring>=25,<26",
+    "psutil>=7,<8",
+    "cryptography>=46,<47",
+    "websockets==15.0.1",
+    "pyobjc-framework-cocoa>=11,<12 ; sys_platform == 'darwin'",
+    "pywin32>=311,<312 ; sys_platform == 'win32'",
+    "zeroconf>=0.132,<1 ; sys_platform != 'win32'",
+]
+license = "GPL-3.0-or-later"
+
+[project.urls]
+Repository = "https://github.com/snchngny/disport"
+Issues = "https://github.com/snchngny/disport/issues"
+
+[project.scripts]
+disport = "disport.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/disport"]
+
+[tool.hatch.build]
+exclude = [".local/", ".venv/", ".pytest_cache/", "**/__pycache__/", "**/*.pyc"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "pytest-asyncio>=0.24,<2"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"THIRD_PARTY_NOTICES.md" = "disport/THIRD_PARTY_NOTICES.md"

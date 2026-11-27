@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+project_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ ! -x "$project_dir/.venv/bin/python" ]; then
+    echo '最初にこのフォルダーで uv sync --frozen を実行してください' >&2
+    exit 1
+fi
+exec "$project_dir/.venv/bin/python" -X utf8 -m disport "$@"
