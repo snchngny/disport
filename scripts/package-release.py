@@ -28,7 +28,10 @@ def build(root=ROOT):
             entry.compress_type = zipfile.ZIP_DEFLATED
             entry.create_system = 3
             entry.external_attr = (0o100755 if name in {"disport", "disport.command"} else 0o100644) << 16
-            bundle.writestr(entry, path.read_bytes())
+            data = path.read_bytes().replace(b"\r\n", b"\n")
+            if name.endswith(".cmd"):
+                data = data.replace(b"\n", b"\r\n")
+            bundle.writestr(entry, data)
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     (destination / "SHA256SUMS").write_text(f"{digest}  {archive.name}\n", encoding="ascii")
     return archive
